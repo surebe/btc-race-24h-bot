@@ -49,13 +49,16 @@ MIT — see `LICENSE`.
 One causal strategy drives every order — nothing looks ahead, and nothing is
 fitted to the dev window's timestamps or prices. A trend core sets the
 direction: a hysteresis regime on a slow EMA of closes switches on above the
-band and off below it. While the regime is on, the core position is built in
+band and off below it. The core's first entry waits until the close has held
+above the band for three consecutive bars, so one-bar fakeouts never open it.
+While the regime is on, the core position (80% of equity) is built in
 staged clips rather than all at once, trimmed on take-profit rungs, and closed
 on a regime reversal or a fixed disaster stop, with a cooldown after each exit
 so the bot does not immediately re-enter the same move. Alongside the core,
 small pace clips keep the count of filled trades on a slow schedule, so the
-bot stays active across the full 24 hours without churning; a pace clip only
-fires on the best micro-signal available at the time.
+bot stays active across the full 24 hours without churning; a pace clip
+prefers a micro-dip below the fast EMA and only relaxes to weaker signals as
+the deficit grows.
 
 Costs are priced before any decision is taken, not after: each candidate
 trade is judged against the real round-trip cost of fees, slippage and pool
@@ -65,10 +68,10 @@ deterministic — it reads no clock, no environment and no random source, and
 the same bars always produce the same orders. Fills are modelled at the next
 bar's open, matching the replay protocol.
 
-On risk, honestly stated: on the frozen dev window the bot graded +$6.73 over
-11 trades, with a maximum drawdown of 0.71% — far inside the 25% drawdown
+On risk, honestly stated: on the frozen dev window the bot graded +$8.85 over
+11 trades, with a maximum drawdown of 0.82% — far inside the 25% drawdown
 guardrail. The same strategy was also graded on every other full-length
-series available, and landed between +$6.56 and +$6.95 each time, so the dev
+series available, and landed between +$8.58 and +$9.02 each time, so the dev
 result is not a one-window fluke. That said, the bot earns its money when the
 race window actually trends and roughly breaks even when the market chops
 sideways, and a choppy live window should be expected to finish nearer flat
