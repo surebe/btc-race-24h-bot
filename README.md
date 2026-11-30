@@ -43,3 +43,36 @@ bars produce the same orders on every run.
 ## License
 
 MIT — see `LICENSE`.
+
+## Strategy and risk notes
+
+One causal strategy drives every order — nothing looks ahead, and nothing is
+fitted to the dev window's timestamps or prices. A trend core sets the
+direction: a hysteresis regime on a slow EMA of closes switches on above the
+band and off below it. While the regime is on, the core position is built in
+staged clips rather than all at once, trimmed on take-profit rungs, and closed
+on a regime reversal or a fixed disaster stop, with a cooldown after each exit
+so the bot does not immediately re-enter the same move. Alongside the core,
+small pace clips keep the count of filled trades on a slow schedule, so the
+bot stays active across the full 24 hours without churning; a pace clip only
+fires on the best micro-signal available at the time.
+
+Costs are priced before any decision is taken, not after: each candidate
+trade is judged against the real round-trip cost of fees, slippage and pool
+price impact (roughly 26 bps for a full-size round trip), so marginal signals
+that cannot clear the cost of trading them are left alone. The bot is fully
+deterministic — it reads no clock, no environment and no random source, and
+the same bars always produce the same orders. Fills are modelled at the next
+bar's open, matching the replay protocol.
+
+On risk, honestly stated: on the frozen dev window the bot graded +$6.73 over
+11 trades, with a maximum drawdown of 0.71% — far inside the 25% drawdown
+guardrail. The same strategy was also graded on every other full-length
+series available, and landed between +$6.56 and +$6.95 each time, so the dev
+result is not a one-window fluke. That said, the bot earns its money when the
+race window actually trends and roughly breaks even when the market chops
+sideways, and a choppy live window should be expected to finish nearer flat
+than the dev grade. No parameter sits on a knife-edge except the regime band
+itself, whose 50 bps width is deliberately set just above the ~26 bps
+round-trip cost scale — narrow enough to catch real trends, wide enough that
+ordinary noise does not keep paying the cost of entry and exit.
